@@ -1,5 +1,5 @@
-import jwt from 'express-jwt';
-import config from '../config.json';
+import { expressjwt as jwt } from 'express-jwt';
+import config from '../config';
 import db from '../_helpers/db';
 
 const { secret } = config;
@@ -12,6 +12,8 @@ export default function authorize(roles: any = []) {
     return [
         jwt({ secret, algorithms: ['HS256'] }),
         async (req: any, res: any, next: any) => {
+            // express-jwt v8 puts the token payload on req.auth
+            req.user = req.auth;
             const account = await db.Account.findByPk(req.user.id);
 
             if (!account || (roles.length && !roles.includes(account.role))) {

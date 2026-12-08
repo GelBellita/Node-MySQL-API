@@ -5,6 +5,7 @@ import validateRequest from '../_middleware/validate-request';
 import authorize from '../_middleware/authorize';
 import Role from '../_helpers/role';
 import accountService from './account.service';
+import config from '../config';
 
 router.post('/authenticate', authenticateSchema, authenticate);
 router.post('/refresh-token', refreshToken);
@@ -89,7 +90,9 @@ function registerSchema(req: any, res: any, next: any) {
 
 function register(req: any, res: any, next: any) {
     accountService.register(req.body, req.get('origin'))
-        .then(() => res.json({ message: 'Registration successful, please check your email for verification instructions' }))
+        .then(() => res.json({ message: config.autoVerify
+            ? 'Registration successful, you can now log in'
+            : 'Registration successful, please check your email for verification instructions' }))
         .catch(next);
 }
 

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: node-mysql-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npx ts-node --transpile-only server.ts
+    healthCheckPath: /api-docs/
+    envVars:
+      # Demo mode: built-in SQLite database (resets on restart) and no email step
+      - key: DB_DIALECT
+        value: sqlite
+      - key: AUTO_VERIFY
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true

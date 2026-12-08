@@ -1,4 +1,4 @@
-import config from '../config.json';
+import config from '../config';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -83,9 +83,15 @@ async function register(params: any, origin: any) {
 
     account.passwordHash = await hash(params.password);
 
+    if (config.autoVerify) {
+        // Hosted demo without email: let the visitor log in right away
+        account.verified = Date.now();
+        account.verificationToken = null;
+    }
+
     await account.save();
 
-    await sendVerificationEmail(account, origin);
+    if (!config.autoVerify) await sendVerificationEmail(account, origin);
 }
 
 async function verifyEmail({ token }: any) {
